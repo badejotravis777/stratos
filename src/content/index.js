@@ -20,7 +20,7 @@ export const slugify = (text = '') =>
 const BY_TITLE = new Map(TOOL_LIBRARY.map((t) => [slugify(t.title), t]));
 
 // Older database titles that map onto library tools.
-const ALIASES = {
+export const ALIASES = {
   'rate-card-template': 'rate-card-template',
   'pitch-deck': 'brand-pitch-kit',
   'invoice-template': 'invoice-payment-terms',
