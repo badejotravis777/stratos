@@ -4,6 +4,8 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import Home from './pages/Home';
+import PublicToolkit from './pages/PublicToolkit';
+import PublicTool from './pages/PublicTool';
 import Waitlist from "./pages/Waitlist";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
@@ -26,6 +28,8 @@ function App() {
       <Router>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/toolkit" element={<PublicToolkit />} />
+          <Route path="/toolkit/:slug" element={<PublicTool />} />
           <Route path="/waitlist" element={<Waitlist />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />

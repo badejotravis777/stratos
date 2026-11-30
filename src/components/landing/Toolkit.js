@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   LuPenLine,
   LuPalette,
@@ -10,6 +11,7 @@ import {
   LuScanSearch,
   LuGraduationCap,
   LuLayers,
+  LuArrowRight,
 } from 'react-icons/lu';
 import './Toolkit.css';
 
@@ -83,6 +85,9 @@ const Toolkit = () => (
             <li>No guesswork.</li>
             <li>No expensive agencies.</li>
           </ul>
+          <Link to="/toolkit" className="lp-btn lp-btn--primary lp-toolkit-cta">
+            Browse all 25 tools <LuArrowRight className="lp-btn-arrow" aria-hidden="true" />
+          </Link>
         </div>
       </div>
 

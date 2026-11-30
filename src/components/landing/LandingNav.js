@@ -5,11 +5,11 @@ import logo from '../../assets/nlogo.png';
 import './LandingNav.css';
 
 const NAV_LINKS = [
-  { href: '#toolkit', label: 'Toolkit' },
-  { href: '#how-it-works', label: 'How it works' },
-  { href: '#who', label: "Who it's for" },
-  { href: '#pricing', label: 'Pricing' },
-  { href: '#story', label: 'Our story' },
+  { to: '/toolkit', label: 'Toolkit' },
+  { href: '/#how-it-works', label: 'How it works' },
+  { href: '/#who', label: "Who it's for" },
+  { href: '/#pricing', label: 'Pricing' },
+  { href: '/#story', label: 'Our story' },
 ];
 
 const LandingNav = () => {
@@ -45,11 +45,13 @@ const LandingNav = () => {
         </Link>
 
         <nav className="lp-nav-links" aria-label="Primary">
-          {NAV_LINKS.map((link) => (
-            <a key={link.href} href={link.href}>
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) =>
+            link.to ? (
+              <Link key={link.to} to={link.to}>{link.label}</Link>
+            ) : (
+              <a key={link.href} href={link.href}>{link.label}</a>
+            )
+          )}
         </nav>
 
         <div className="lp-nav-actions">
@@ -77,11 +79,18 @@ const LandingNav = () => {
         <nav className="lp-container" aria-label="Mobile">
           <ul className="lp-nav-panel-links">
             {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a href={link.href} onClick={close} tabIndex={open ? 0 : -1}>
-                  {link.label}
-                  <LuArrowRight aria-hidden="true" />
-                </a>
+              <li key={link.to || link.href}>
+                {link.to ? (
+                  <Link to={link.to} onClick={close} tabIndex={open ? 0 : -1}>
+                    {link.label}
+                    <LuArrowRight aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <a href={link.href} onClick={close} tabIndex={open ? 0 : -1}>
+                    {link.label}
+                    <LuArrowRight aria-hidden="true" />
+                  </a>
+                )}
               </li>
             ))}
           </ul>

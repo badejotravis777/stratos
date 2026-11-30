@@ -454,3 +454,19 @@
     font-size: 0.9375rem;
   }
 }
+
+.lp-hero-try {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  color: #FDBA74;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(253, 186, 116, 0.35);
+  padding-bottom: 2px;
+}
+
+.lp-hero-try:hover { color: #fff; border-color: #fff; }
+.lp-hero-try svg { width: 16px; height: 16px; }

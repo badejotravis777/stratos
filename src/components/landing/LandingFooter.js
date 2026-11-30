@@ -25,18 +25,18 @@ const LandingFooter = () => {
             <div>
               <h3>Product</h3>
               <ul>
-                <li><a href="#toolkit">Toolkit</a></li>
-                <li><a href="#how-it-works">How it works</a></li>
-                <li><a href="#pricing">Pricing</a></li>
-                <li><a href="#roadmap">Roadmap</a></li>
+                <li><Link to="/toolkit">Toolkit</Link></li>
+                <li><a href="/#how-it-works">How it works</a></li>
+                <li><a href="/#pricing">Pricing</a></li>
+                <li><a href="/#roadmap">Roadmap</a></li>
               </ul>
             </div>
             <div>
               <h3>Company</h3>
               <ul>
-                <li><a href="#story">Our story</a></li>
-                <li><a href="#team">Team</a></li>
-                <li><a href="#who">Who it's for</a></li>
+                <li><a href="/#story">Our story</a></li>
+                <li><a href="/#team">Team</a></li>
+                <li><a href="/#who">Who it's for</a></li>
               </ul>
             </div>
             <div>

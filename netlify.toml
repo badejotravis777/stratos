@@ -1,3 +1,10 @@
 [build]
   command = "npm run build"
   publish = "build"
+
+# Single-page app: serve index.html for every route (/login, /toolkit/..., etc.)
+# so deep links and page refreshes work instead of returning 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

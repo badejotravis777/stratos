@@ -76,6 +76,10 @@ const Hero = () => {
             <li><LuCheck aria-hidden="true" /> Built mobile-first</li>
             <li><LuCheck aria-hidden="true" /> Founding-member pricing</li>
           </ul>
+
+          <Link to="/toolkit" className="lp-hero-try lp-rise" style={{ '--lp-d': '380ms' }}>
+            Try 5 tools free, no sign-up <LuArrowRight aria-hidden="true" />
+          </Link>
         </div>
 
         <div className="lp-hero-showcase lp-rise" style={{ '--lp-d': '420ms' }} aria-label="A preview of tools inside Stratos">
