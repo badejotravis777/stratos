@@ -1,9 +1,18 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { LuHouse, LuActivity, LuFolderOpen, LuPalette, LuUserRound, LuBookmark } from 'react-icons/lu';
 import Logo from '../assets/dlogo.png';
 import { useAuth } from '../context/AuthContext';
 import { getCurrentDay } from '../utils/planDay';
 import './Layout.css';
+
+const MOBILE_TABS = [
+  { to: '/dashboard', label: 'Home', icon: LuHouse },
+  { to: '/growth-plan', label: 'Plan', icon: LuActivity },
+  { to: '/niche-toolkit', label: 'Toolkit', icon: LuFolderOpen },
+  { to: '/brand-studio', label: 'Studio', icon: LuPalette },
+  { to: '/profile', label: 'Profile', icon: LuUserRound },
+];
 
 const Sidebar = () => {
   const { profile } = useAuth();
@@ -14,6 +23,7 @@ const Sidebar = () => {
   const initial = firstName.charAt(0).toUpperCase();
 
   return (
+    <>
     <aside className="sidebar">
       <div className="sidebar-header">
         <img src={Logo} alt="Stratos HQ" className="brand-logo" />
@@ -43,11 +53,15 @@ const Sidebar = () => {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
           Resources
         </NavLink>
-        <div className="menu-item is-disabled" aria-disabled="true" title="Brand Studio is coming soon">
+<NavLink to="/brand-studio" className={({ isActive }) => isActive ? "menu-item active" : "menu-item"}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
           Brand Studio
-          <span className="menu-soon">Soon</span>
-        </div>
+          <span className="menu-soon menu-new">New</span>
+        </NavLink>
+        <NavLink to="/niche-toolkit?filter=saved" className="menu-item">
+          <LuBookmark aria-hidden="true" />
+          Saved tools
+        </NavLink>
 
         <p className="menu-label mt-6">ACCOUNT</p>
         <NavLink to="/profile" className={({ isActive }) => isActive ? "menu-item active" : "menu-item"}>
@@ -77,6 +91,17 @@ const Sidebar = () => {
         </NavLink>
       </div>
     </aside>
+
+    {/* Phones: bottom tab bar (the sidebar menu is hidden on small screens) */}
+    <nav className="mobile-tabbar" aria-label="App">
+      {MOBILE_TABS.map(({ to, label, icon: Icon }) => (
+        <NavLink key={to} to={to} className={({ isActive }) => `mobile-tab${isActive ? ' active' : ''}`}>
+          <Icon aria-hidden="true" />
+          <span>{label}</span>
+        </NavLink>
+      ))}
+    </nav>
+    </>
   );
 };
 

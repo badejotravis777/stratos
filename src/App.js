@@ -21,6 +21,7 @@ import Resources from "./pages/Resources";
 import Profile from "./pages/Profile";
 import Settings from "./pages/Settings";
 import ToolDetail from './pages/ToolDetail';
+import BrandStudio from './pages/BrandStudio';
 
 function App() {
   return (
@@ -49,6 +50,7 @@ function App() {
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
           <Route path="/tool/:toolId" element={<ProtectedRoute><ToolDetail /></ProtectedRoute>} />
+          <Route path="/brand-studio" element={<ProtectedRoute><BrandStudio /></ProtectedRoute>} />
         </Routes>
       </Router>
     </AuthProvider>

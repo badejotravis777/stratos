@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { LuRotateCcw } from 'react-icons/lu';
+import { LuRotateCcw, LuX, LuMessageCircle } from 'react-icons/lu';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import './Layout.css';
 import { supabase } from '../lib/supabaseClient';
@@ -72,6 +72,7 @@ const ChatSidebar = ({ isOpen, welcomeMessage, prompts = [], specialist = 'Fashi
   const [messages, setMessages] = useState(() => loadHistory(user?.id));
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const bodyRef = useRef(null);
   const inputRef = useRef(null);
   const sendRef = useRef(null);
@@ -96,7 +97,10 @@ const ChatSidebar = ({ isOpen, welcomeMessage, prompts = [], specialist = 'Fashi
     if (!isOpen) return undefined;
     const handle = () => {
       const question = takePendingQuestion();
-      if (question) sendRef.current?.(question);
+      if (question) {
+        setMobileOpen(true);
+        sendRef.current?.(question);
+      }
     };
     handle();
     window.addEventListener('stratos-guide-ask', handle);
@@ -139,7 +143,11 @@ const ChatSidebar = ({ isOpen, welcomeMessage, prompts = [], specialist = 'Fashi
   const hasConversation = messages.some((m) => m.role === 'user');
 
   return (
-    <aside className="chat-sidebar" aria-label="Stratos Guide chat">
+    <>
+    <button type="button" className="chat-launcher" onClick={() => setMobileOpen(true)} aria-label="Open Stratos Guide">
+      <LuMessageCircle aria-hidden="true" />
+    </button>
+    <aside className={`chat-sidebar${mobileOpen ? ' is-mobile-open' : ''}`} aria-label="Stratos Guide chat">
       <div className="chat-header">
         <div className="ai-robot-avatar"><BotIcon /></div>
         <div className="chat-title">
@@ -158,6 +166,9 @@ const ChatSidebar = ({ isOpen, welcomeMessage, prompts = [], specialist = 'Fashi
             <LuRotateCcw aria-hidden="true" />
           </button>
         )}
+        <button type="button" className="chat-close" onClick={() => setMobileOpen(false)} aria-label="Close Stratos Guide">
+          <LuX aria-hidden="true" />
+        </button>
       </div>
 
       <div className="chat-body" ref={bodyRef} aria-live="polite">
@@ -238,6 +249,7 @@ const ChatSidebar = ({ isOpen, welcomeMessage, prompts = [], specialist = 'Fashi
         </form>
       </div>
     </aside>
+    </>
   );
 };
 

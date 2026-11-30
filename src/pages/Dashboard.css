@@ -330,3 +330,20 @@
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 16px;
 }
+
+/* ---------- Phones & tablets ---------- */
+@media (max-width: 1100px) {
+  .content-grid { flex-direction: column; }
+}
+
+@media (max-width: 768px) {
+  .welcome-area { align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+  .welcome-text h1 { font-size: 26px; }
+  .task-card { padding: 22px 18px; border-radius: 16px; }
+  .task-title { font-size: 21px; }
+  .task-desc { max-width: none; margin-bottom: 20px; }
+  .task-list-container { flex-direction: column; gap: 20px; }
+  .task-progress-box { width: 100%; }
+  .quick-access-grid { grid-template-columns: 1fr; }
+  .days-row { gap: 4px; }
+}

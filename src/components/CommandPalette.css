@@ -1,0 +1,120 @@
+.cp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 16px 16px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.cp {
+  width: 100%;
+  max-width: 600px;
+  border-radius: 16px;
+  border: 1px solid #2A2A2E;
+  background: #18181B;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.cp-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  height: 56px;
+  border-bottom: 1px solid #2A2A2E;
+}
+
+.cp-input > svg { width: 18px; height: 18px; color: #71717A; flex-shrink: 0; }
+
+.cp-input input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+
+.cp-input input::placeholder { color: #71717A; }
+
+.cp-input kbd,
+.topbar-search kbd {
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid #3F3F46;
+  color: #A1A1AA;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.cp-results {
+  max-height: min(60vh, 420px);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.cp-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #E4E4E7;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cp-item.is-active { background: #26262B; }
+
+.cp-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #111113;
+  color: #EA580C;
+  flex-shrink: 0;
+}
+
+.cp-icon svg { width: 16px; height: 16px; }
+.cp-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-kind { font-size: 12px; color: #71717A; flex-shrink: 0; }
+.cp-enter { width: 15px; height: 15px; color: #71717A; flex-shrink: 0; }
+.cp-empty { padding: 20px 12px; color: #71717A; font-size: 14px; }
+
+/* Search button in the top bar */
+.topbar-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border-radius: 10px;
+  border: 1px solid #2A2A2A;
+  background: #1A1A1A;
+  color: #9CA3AF;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.topbar-search:hover { color: #fff; border-color: #4B5563; }
+.topbar-search svg { width: 15px; height: 15px; }
+
+@media (max-width: 768px) {
+  .topbar-search span,
+  .topbar-search kbd { display: none; }
+  .topbar-search { padding: 0 10px; }
+}

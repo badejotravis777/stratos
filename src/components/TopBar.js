@@ -1,11 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { LuSearch } from 'react-icons/lu';
 import './Layout.css';
+import CommandPalette from './CommandPalette';
+
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '');
 
 const TopBar = ({ title, niche = "Fashion", isChatOpen, onToggleChat }) => {
   const navigate = useNavigate();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const notificationsRef = useRef(null);
+
+  // Ctrl+K / Cmd+K opens quick search from anywhere in the app.
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => {
     if (!notificationsOpen) return undefined;
@@ -25,6 +42,11 @@ const TopBar = ({ title, niche = "Fashion", isChatOpen, onToggleChat }) => {
     <header className="top-nav">
       <h2 className="nav-title">{title}</h2>
       <div className="nav-actions">
+        <button type="button" className="topbar-search" onClick={() => setPaletteOpen(true)} aria-label="Search tools and pages">
+          <LuSearch aria-hidden="true" />
+          <span>Search</span>
+          <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+        </button>
         <div className="niche-badge">
           <svg className="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M20.38 3.46L16 2 12 5 8 2 3.62 3.46a2 2 0 00-1.35 2.22l1.41 7.44C4.06 15.11 5.86 16 8 16h8c2.14 0 3.94-.89 4.32-2.88l1.41-7.44a2 2 0 00-1.35-2.22z"></path>
@@ -60,7 +82,7 @@ const TopBar = ({ title, niche = "Fashion", isChatOpen, onToggleChat }) => {
         </div>
 
         <button
-          className={`icon-btn ${isChatOpen ? 'active' : ''}`}
+          className={`icon-btn chat-toggle ${isChatOpen ? 'active' : ''}`}
           onClick={onToggleChat}
           title="Toggle Stratos Guide"
           aria-label="Toggle Stratos Guide"
@@ -69,6 +91,7 @@ const TopBar = ({ title, niche = "Fashion", isChatOpen, onToggleChat }) => {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><circle cx="9" cy="16" r="1"></circle><circle cx="15" cy="16" r="1"></circle><path d="M12 11V7"></path><path d="M9 7h6"></path></svg>
         </button>
       </div>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </header>
   );
 };
