@@ -29,6 +29,9 @@ export const ALIASES = {
   '30-day-plans': 'content-calendar-30-day',
   'competitor-sheet': 'competitor-research-sheet',
   'dm-scripts': 'dm-scripts',
+  'dm-conversion-scripts': 'dm-scripts',
+  'pitch-deck-template': 'brand-pitch-kit',
+  'story-prompts': 'story-engagement-prompts',
   'carousel-templates': 'carousel-frameworks',
 };
 

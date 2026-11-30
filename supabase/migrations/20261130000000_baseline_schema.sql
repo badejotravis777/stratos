@@ -1,9 +1,12 @@
 -- Stratos HQ: full database schema.
 --
--- Reconstructed from the app's queries so a brand-new Supabase project can be
--- set up in one step. Safe to run on an existing project too: every statement
--- is "if not exists" / "or replace", and policies and triggers use their own
--- stratos_* names, so nothing you already have is dropped or renamed.
+-- FOR A BRAND-NEW SUPABASE PROJECT. An existing Stratos project already has
+-- these tables: run seed/stratos_content.sql instead.
+--
+-- Reconstructed from the app's queries so a new project can be set up in one
+-- step. It is still safe on an existing project: tables and indexes use
+-- "if not exists", existing functions and signup triggers are kept, and
+-- policies use their own stratos_* names, so nothing is dropped or replaced.
 
 create extension if not exists pgcrypto;
 
@@ -47,7 +50,9 @@ create table if not exists public.users (
   created_at timestamptz not null default now()
 );
 
--- Create the profile row as soon as someone signs up.
+-- Create the profile row as soon as someone signs up. Existing projects usually
+-- already have a signup trigger of their own, so this one is only added when
+-- auth.users has no other trigger (and removed again if it would duplicate one).
 create or replace function public.stratos_handle_new_user()
 returns trigger
 language plpgsql
@@ -62,10 +67,25 @@ begin
 end;
 $$;
 
-drop trigger if exists stratos_on_auth_user_created on auth.users;
-create trigger stratos_on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.stratos_handle_new_user();
+do $$
+begin
+  if exists (
+    select 1 from pg_trigger
+    where tgrelid = 'auth.users'::regclass
+      and not tgisinternal
+      and tgname <> 'stratos_on_auth_user_created'
+  ) then
+    drop trigger if exists stratos_on_auth_user_created on auth.users;
+  elsif not exists (
+    select 1 from pg_trigger
+    where tgrelid = 'auth.users'::regclass and tgname = 'stratos_on_auth_user_created'
+  ) then
+    create trigger stratos_on_auth_user_created
+      after insert on auth.users
+      for each row execute function public.stratos_handle_new_user();
+  end if;
+end;
+$$;
 
 -- ---------------------------------------------------------------------------
 -- Content
@@ -127,15 +147,22 @@ create table if not exists public.user_settings (
   updated_at timestamptz not null default now()
 );
 
--- How many times a tool has been opened (shown on the tool page).
-create or replace function public.get_tool_usage_count(tool_id_param uuid)
-returns integer
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select count(*)::integer from public.user_tool_usage where tool_id = tool_id_param;
+-- How many times a tool has been opened (shown on the tool page). Only created
+-- if missing: an existing version (whatever its return type) is kept as it is.
+do $$
+begin
+  if to_regprocedure('public.get_tool_usage_count(uuid)') is null then
+    create function public.get_tool_usage_count(tool_id_param uuid)
+    returns integer
+    language sql
+    stable
+    security definer
+    set search_path = public
+    as $fn$
+      select count(*)::integer from public.user_tool_usage where tool_id = tool_id_param;
+    $fn$;
+  end if;
+end;
 $$;
 
 grant execute on function public.get_tool_usage_count(uuid) to anon, authenticated;

@@ -46,6 +46,16 @@ describe('tool library', () => {
     expect(matchLibraryTool({ title: 'Caption Starter Pack' })?.slug).toBe('caption-starter-pack');
     expect(matchLibraryTool({ title: 'Posting CTA Guide' })?.slug).toBe('posting-cta-guide');
     expect(matchLibraryTool({ title: 'Pitch Deck' })?.slug).toBe('brand-pitch-kit');
+    // Titles in the live database (Nov 2026)
+    [
+      ['Brand Brief Guide', 'brand-brief-guide'],
+      ['Content Calendar', 'content-calendar-30-day'],
+      ['DM Conversion Scripts', 'dm-scripts'],
+      ['Hook Library', 'hook-library'],
+      ['Pitch Deck Template', 'brand-pitch-kit'],
+      ['Rate Card Template', 'rate-card-template'],
+      ['Story Prompts', 'story-engagement-prompts'],
+    ].forEach(([title, slug]) => expect(matchLibraryTool({ title })?.slug).toBe(slug));
     expect(matchLibraryTool({ title: 'Something else entirely' })).toBeNull();
     expect(slugify('Brand & Business')).toBe('brand-and-business');
   });

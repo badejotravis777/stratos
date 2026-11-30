@@ -674,7 +674,7 @@ Tip: Put the CTA at the end of the caption and say it out loud at the end of a v
 Tip: Use a keyword ("PRICE", "ORDER") for DM and comment CTAs, so you can spot buyers fast.
 Tip: One CTA per post. Two asks halve the response to both.
 Tip: Reply to every comment in the first hour. It keeps the conversation (and the reach) going.', array['all']::text[]),
-  ('dm-scripts', 'DM & WhatsApp Sales Scripts', array['dm-and-whatsapp-sales-scripts', 'dm-scripts']::text[], '14 message scripts for enquiries, price objections, follow-ups, payments, reviews and brand collaborations.', 'script', 'Content', 'DM & WhatsApp Sales Scripts
+  ('dm-scripts', 'DM & WhatsApp Sales Scripts', array['dm-and-whatsapp-sales-scripts', 'dm-scripts', 'dm-conversion-scripts']::text[], '14 message scripts for enquiries, price objections, follow-ups, payments, reviews and brand collaborations.', 'script', 'Content', 'DM & WhatsApp Sales Scripts
 
 14 message scripts for enquiries, price objections, follow-ups, payments, reviews and brand collaborations.
 
@@ -907,7 +907,7 @@ The team, the workshop, the customers.
 
 End · CTA
 "Thank you for being part of it."', array['all']::text[]),
-  ('story-engagement-prompts', 'Story & Engagement Prompts', array['story-and-engagement-prompts']::text[], '36 Instagram and WhatsApp Story prompts: polls, quizzes, questions and sliders that get people tapping.', 'prompt', 'Content', 'Story & Engagement Prompts
+  ('story-engagement-prompts', 'Story & Engagement Prompts', array['story-and-engagement-prompts', 'story-prompts']::text[], '36 Instagram and WhatsApp Story prompts: polls, quizzes, questions and sliders that get people tapping.', 'prompt', 'Content', 'Story & Engagement Prompts
 
 36 Instagram and WhatsApp Story prompts: polls, quizzes, questions and sliders that get people tapping.
 
@@ -1688,7 +1688,7 @@ Cancellations within [3] days of the shoot date forfeit the deposit.
 Tip: Never quote on the spot. "Let me send over my rate card" sounds more professional and gives you time.
 Tip: Always get the brief, deliverables and payment terms in writing, even if it’s WhatsApp.
 Tip: Review your rates every six months, or after any post that does exceptionally well.', array['all']::text[]),
-  ('brand-pitch-kit', 'Brand Pitch Kit', array['brand-pitch-kit', 'pitch-deck']::text[], 'Pitch emails, a follow-up sequence and a 7-slide media kit outline to land paid brand deals.', 'script', 'Brand & Business', 'Brand Pitch Kit
+  ('brand-pitch-kit', 'Brand Pitch Kit', array['brand-pitch-kit', 'pitch-deck', 'pitch-deck-template']::text[], 'Pitch emails, a follow-up sequence and a 7-slide media kit outline to land paid brand deals.', 'script', 'Brand & Business', 'Brand Pitch Kit
 
 Pitch emails, a follow-up sequence and a 7-slide media kit outline to land paid brand deals.
 
