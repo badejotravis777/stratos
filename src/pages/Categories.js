@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import { GOALS, toolMatchesGoal } from '../lib/goals';
 import { getCurrentDay } from '../utils/planDay';
+import { buildCatalog } from '../lib/catalog';
 
 const Categories = () => {
   const { profile } = useAuth();
@@ -35,10 +36,10 @@ const Categories = () => {
     load();
   }, [nicheId]);
 
-  const counts = useMemo(
-    () => Object.fromEntries(GOALS.map((g) => [g.id, tools.filter((t) => toolMatchesGoal(t, g)).length])),
-    [tools]
-  );
+  const counts = useMemo(() => {
+    const catalog = buildCatalog(tools, nicheName);
+    return Object.fromEntries(GOALS.map((g) => [g.id, catalog.filter((t) => toolMatchesGoal(t, g)).length]));
+  }, [tools, nicheName]);
 
   return (
     <div className="layout-container">

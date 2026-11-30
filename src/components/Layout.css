@@ -354,3 +354,8 @@ body {
 .notifications-panel p { margin: 0 0 12px; font-size: 13px; color: #9CA3AF; }
 .notifications-panel a { font-size: 12px; font-weight: 600; color: #EA580C; text-decoration: none; }
 .notifications-panel a:hover { text-decoration: underline; }
+
+/* Sidebar footer is a link: keep it looking like a profile chip */
+.user-profile,
+.user-profile:visited { text-decoration: none; color: inherit; }
+.user-profile .user-info p { color: #9CA3AF; text-decoration: none; }

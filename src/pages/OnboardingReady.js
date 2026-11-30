@@ -14,13 +14,13 @@ const OnboardingReady = () => {
 
   useEffect(() => {
     let cancelled = false;
-    fetchStarterKit(profile?.niche_id).then((tools) => {
+    fetchStarterKit(profile?.niche_id, nicheName).then((tools) => {
       if (!cancelled) setKit(tools);
     });
     return () => {
       cancelled = true;
     };
-  }, [profile?.niche_id]);
+  }, [profile?.niche_id, nicheName]);
 
   return (
     <div className="onboarding-ready-layout">

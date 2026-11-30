@@ -324,3 +324,9 @@
 }
 
 .qa-icon svg { width: 18px; height: 18px; }
+
+.dash-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}

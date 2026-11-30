@@ -6,6 +6,7 @@ import './Layout.css';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { whatsappLink } from '../lib/contact';
+import { takePendingQuestion } from '../lib/guideBus';
 
 const BotIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><circle cx="9" cy="16" r="1"></circle><circle cx="15" cy="16" r="1"></circle><path d="M12 11V7"></path><path d="M9 7h6"></path></svg>
@@ -73,6 +74,7 @@ const ChatSidebar = ({ isOpen, welcomeMessage, prompts = [], specialist = 'Fashi
   const [sending, setSending] = useState(false);
   const bodyRef = useRef(null);
   const inputRef = useRef(null);
+  const sendRef = useRef(null);
 
   const page = PAGE_NAMES[location.pathname.split('/')[1]?.toLowerCase()] || null;
 
@@ -89,7 +91,17 @@ const ChatSidebar = ({ isOpen, welcomeMessage, prompts = [], specialist = 'Fashi
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, sending, isOpen]);
 
-  if (!isOpen) return null;
+  // Questions handed over from other parts of the app (e.g. "Ask Stratos Guide").
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handle = () => {
+      const question = takePendingQuestion();
+      if (question) sendRef.current?.(question);
+    };
+    handle();
+    window.addEventListener('stratos-guide-ask', handle);
+    return () => window.removeEventListener('stratos-guide-ask', handle);
+  }, [isOpen]);
 
   const send = async (text) => {
     const content = text.trim();
@@ -120,6 +132,9 @@ const ChatSidebar = ({ isOpen, welcomeMessage, prompts = [], specialist = 'Fashi
     setSending(false);
     inputRef.current?.focus();
   };
+  sendRef.current = send;
+
+  if (!isOpen) return null;
 
   const hasConversation = messages.some((m) => m.role === 'user');
 

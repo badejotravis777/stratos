@@ -8,8 +8,12 @@ import ChatSidebar from '../components/ChatSidebar';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import { getCurrentDay } from '../utils/planDay';
-import { ToolTypeIcon, toolTag } from '../components/ToolTypeIcon';
 import { COMMUNITY_LINK, STRATEGY_CALL_LINK } from '../lib/contact';
+import ToolCard from '../components/tools/ToolCard';
+import { getPlanDay } from '../content';
+import { buildCatalog, itemForSlug } from '../lib/catalog';
+import useLocalState from '../hooks/useLocalState';
+import useSavedTools from '../hooks/useSavedTools';
 
 const QUICK_ACCESS = [
   { title: "Join the community", desc: "Live tips and wins, on WhatsApp", href: COMMUNITY_LINK, icon: LuUsers, external: true },
@@ -21,36 +25,50 @@ const ArrowIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
 );
 
-// Today's linked tool first, then tools from the same category, then the rest.
-const pickResources = (tools, linkedTool) => {
-  const picked = linkedTool ? [linkedTool] : [];
-  const rest = tools.filter((t) => t.id !== linkedTool?.id);
-  const sameCategory = linkedTool ? rest.filter((t) => t.category === linkedTool.category) : [];
-  const others = rest.filter((t) => !sameCategory.includes(t));
-  return [...picked, ...sameCategory, ...others].slice(0, 3);
+// Today's tool first, then tools from the same category, then popular ones.
+const pickResources = (catalog, todayItem) => {
+  const rest = catalog.filter((t) => t.key !== todayItem?.key);
+  const sameCategory = todayItem ? rest.filter((t) => t.category === todayItem.category) : [];
+  const popular = rest.filter((t) => !sameCategory.includes(t) && t.badge === 'Popular');
+  const others = rest.filter((t) => !sameCategory.includes(t) && !popular.includes(t));
+  const picked = todayItem ? [{ ...todayItem, badge: 'For today' }] : [];
+  return [...picked, ...sameCategory, ...popular, ...others].slice(0, 3);
 };
 
-const CHECKLIST_STEPS = [
-  "Pick a Canva template",
+const DEFAULT_STEPS = [
+  "Pick a template from your toolkit",
   "Write your caption",
-  "Add a CTA",
-  "Post today",
+  "Add one clear call to action",
+  "Post and reply to comments",
 ];
 
 const Dashboard = () => {
   const { profile } = useAuth();
   const navigate = useNavigate();
   const [isChatOpen, setIsChatOpen] = useState(true);
-  const [resources, setResources] = useState([]);
-  const [todayTask, setTodayTask] = useState(null);
-  const [nextTask, setNextTask] = useState(null);
-  const [checklist, setChecklist] = useState(CHECKLIST_STEPS.map(() => false));
+  const [dbTools, setDbTools] = useState([]);
+  const [dbToday, setDbToday] = useState(null);
+  const [dbNext, setDbNext] = useState(null);
   const [completedDays, setCompletedDays] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { isSaved, toggle } = useSavedTools();
 
   const currentDay = getCurrentDay(profile?.plan_start_date);
   const nicheId = profile?.niche_id;
   const userId = profile?.id;
+  const nicheName = profile?.niches?.name || "Fashion";
+
+  // The Stratos plan for this niche (if there is one) wins over older database tasks.
+  const planToday = getPlanDay(nicheName, currentDay);
+  const planNext = getPlanDay(nicheName, currentDay + 1);
+  const todayTask = planToday || dbToday;
+  const nextTask = planNext ? { ...planNext, day_number: planNext.day } : dbNext;
+  const steps = planToday?.steps || DEFAULT_STEPS;
+
+  const [checked, setChecked] = useLocalState(
+    `stratos-day:${userId || "anon"}:${profile?.plan_start_date || "start"}:${currentDay}`,
+    []
+  );
 
   useEffect(() => {
     if (!userId) return;
@@ -68,14 +86,13 @@ const Dashboard = () => {
         .eq("niche_id", nicheId)
         .eq("day_number", currentDay)
         .maybeSingle();
-      setTodayTask(taskRow);
+      setDbToday(taskRow);
 
       const { data: nicheTools } = await supabase
         .from("tools")
-        .select("id, title, description, type, category")
-        .eq("niche_id", nicheId)
-        .order("title", { ascending: true });
-      setResources(pickResources(nicheTools || [], taskRow?.tools || null));
+        .select("id, title, description, type, category, content_text")
+        .eq("niche_id", nicheId);
+      setDbTools(nicheTools || []);
 
       const { data: upNextRow } = await supabase
         .from("daily_tasks")
@@ -83,7 +100,7 @@ const Dashboard = () => {
         .eq("niche_id", nicheId)
         .eq("day_number", currentDay + 1)
         .maybeSingle();
-      setNextTask(upNextRow);
+      setDbNext(upNextRow);
 
       const { data: progressRows } = await supabase
         .from("user_progress")
@@ -91,26 +108,26 @@ const Dashboard = () => {
         .eq("user_id", userId)
         .not("completed_at", "is", null);
       setCompletedDays((progressRows || []).map((r) => r.day_number));
-
-      const isDayDone = (progressRows || []).some((r) => r.day_number === currentDay);
-      setChecklist(CHECKLIST_STEPS.map(() => isDayDone));
-
       setLoading(false);
     };
 
     loadDashboard();
   }, [nicheId, userId, currentDay]);
 
+  const dayAlreadyDone = completedDays.includes(currentDay);
+  const checkedList = Array.isArray(checked) ? checked : [];
+  const isChecked = (i) => dayAlreadyDone || checkedList.includes(i);
+
   const toggleStep = (index) => {
-    setChecklist((prev) => {
-      const updated = [...prev];
-      updated[index] = !updated[index];
-      return updated;
+    if (dayAlreadyDone) return;
+    setChecked((prev) => {
+      const list = Array.isArray(prev) ? prev : [];
+      return list.includes(index) ? list.filter((i) => i !== index) : [...list, index];
     });
   };
 
-  const completedCount = checklist.filter(Boolean).length;
-  const allDone = completedCount === CHECKLIST_STEPS.length;
+  const completedCount = steps.filter((_, i) => isChecked(i)).length;
+  const allDone = completedCount === steps.length;
 
   useEffect(() => {
     if (!allDone || !userId) return;
@@ -135,16 +152,23 @@ const Dashboard = () => {
 
   const firstName = profile?.first_name || "there";
   const streak = completedDays.length;
-  const todayToolId = todayTask?.tools?.id || todayTask?.tool_id;
 
-  const startTask = () => navigate(todayToolId ? `/tool/${todayToolId}` : "/growth-plan");
+  const catalog = buildCatalog(dbTools, nicheName);
+  const todayItem = planToday
+    ? itemForSlug(catalog, planToday.tool)
+    : dbToday?.tools
+    ? catalog.find((i) => i.id === dbToday.tools.id) || null
+    : null;
+  const resources = pickResources(catalog, todayItem);
+
+  const startTask = () => navigate(todayItem ? todayItem.href : "/growth-plan");
 
   if (loading) {
     return (
       <div className="layout-container">
         <Sidebar />
         <main className="main-content">
-          <TopBar title="Dashboard" niche={profile?.niches?.name || "Fashion"} isChatOpen={isChatOpen} onToggleChat={() => setIsChatOpen(!isChatOpen)} />
+          <TopBar title="Dashboard" niche={nicheName} isChatOpen={isChatOpen} onToggleChat={() => setIsChatOpen(!isChatOpen)} />
           <div className="main-content-inner">
             <p style={{ color: "#9CA3AF" }}>Loading your plan...</p>
           </div>
@@ -158,7 +182,7 @@ const Dashboard = () => {
       <Sidebar />
 
       <main className="main-content">
-        <TopBar title="Dashboard" niche={profile?.niches?.name || "Fashion"} isChatOpen={isChatOpen} onToggleChat={() => setIsChatOpen(!isChatOpen)} />
+        <TopBar title="Dashboard" niche={nicheName} isChatOpen={isChatOpen} onToggleChat={() => setIsChatOpen(!isChatOpen)} />
 
         <div className="main-content-inner">
           <div className="welcome-area">
@@ -180,7 +204,7 @@ const Dashboard = () => {
               {todayTask ? (
                 <>
                   <p className="task-kicker text-orange">
-                    TODAY'S GROWTH STEP • DAY {currentDay} OF 30 • {(profile?.niches?.name || "FASHION").toUpperCase()} PLAN
+                    TODAY'S GROWTH STEP • DAY {currentDay} OF 30 • {nicheName.toUpperCase()} PLAN
                   </p>
                   <h2 className="task-title">{todayTask.title}</h2>
                   <p className="task-desc">{todayTask.description}</p>
@@ -195,9 +219,9 @@ const Dashboard = () => {
 
               <div className="task-list-container">
                 <div className="task-list">
-                  {CHECKLIST_STEPS.map((step, i) => (
-                    <label key={i} className={`task-item ${checklist[i] ? 'completed' : ''}`}>
-                      <input type="checkbox" checked={checklist[i]} onChange={() => toggleStep(i)} />
+                  {steps.map((step, i) => (
+                    <label key={i} className={`task-item ${isChecked(i) ? 'completed' : ''}`}>
+                      <input type="checkbox" checked={isChecked(i)} onChange={() => toggleStep(i)} />
                       <span className="custom-checkbox"></span>
                       {step}
                     </label>
@@ -207,14 +231,14 @@ const Dashboard = () => {
                 <div className="task-progress-box">
                   <div className="progress-header">
                     <span>Progress</span>
-                    <span className="text-orange">{completedCount} / {CHECKLIST_STEPS.length} done</span>
+                    <span className="text-orange">{completedCount} / {steps.length} done</span>
                   </div>
                   <div className="progress-bar-bg">
-                    <div className="progress-bar-fill" style={{ width: `${(completedCount / CHECKLIST_STEPS.length) * 100}%` }}></div>
+                    <div className="progress-bar-fill" style={{ width: `${(completedCount / steps.length) * 100}%` }}></div>
                   </div>
                   <div className="task-actions">
                     <button className="start-task-btn" onClick={startTask}>
-                      {todayToolId ? "Start task" : "Open plan"}
+                      {todayItem ? "Start task" : "Open plan"}
                     </button>
                     <button className="view-plan-btn" onClick={() => navigate("/growth-plan")}>View plan</button>
                   </div>
@@ -274,23 +298,10 @@ const Dashboard = () => {
             {resources.length === 0 ? (
               <p className="resources-empty">Tools for your niche are on the way. Check the toolkit soon.</p>
             ) : (
-              <div className="resources-grid">
-                {resources.map((tool, i) => {
-                  const tag = toolTag(tool.type);
-                  const isToday = i === 0 && tool.id === todayToolId;
-                  return (
-                    <Link to={`/tool/${tool.id}`} className="resource-card" key={tool.id}>
-                      <div className="card-top">
-                        <div className="resource-icon-box"><ToolTypeIcon type={tool.type} /></div>
-                        <div className="resource-tags">
-                          {isToday && <span className="tag today">FOR TODAY</span>}
-                          <span className={`tag ${tag.variant}`}>{tag.label}</span>
-                        </div>
-                      </div>
-                      <div className="card-bottom"><h4>{tool.title}</h4><p>{tool.description}</p></div>
-                    </Link>
-                  );
-                })}
+              <div className="dash-tools-grid">
+                {resources.map((item) => (
+                  <ToolCard key={item.key} item={item} saved={isSaved(item.key)} onToggleSave={toggle} />
+                ))}
               </div>
             )}
           </section>

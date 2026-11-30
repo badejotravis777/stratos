@@ -1,209 +1,138 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { LuChevronRight, LuMessagesSquare } from 'react-icons/lu';
 import './Resources.css';
 import Sidebar from '../components/Sidebar';
 import TopBar from '../components/TopBar';
 import ChatSidebar from '../components/ChatSidebar';
+import { ToolTypeIcon } from '../components/ToolTypeIcon';
+import { accentFor, statsLine } from '../components/tools/toolMeta';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
-import { useNavigate } from 'react-router-dom';
 import { fetchStarterKit } from '../lib/starterKit';
+import { buildCatalog } from '../lib/catalog';
+import { CATEGORIES } from '../content';
 import { COMMUNITY_LINK } from '../lib/contact';
 
 const KIT_TAB = 'Starter Kit';
-
-const TemplateIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-    <line x1="9" y1="3" x2="9" y2="21"></line>
-  </svg>
-);
-const CaptionIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-  </svg>
-);
-const GuideIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-    <polyline points="14 2 14 8 20 8"></polyline>
-  </svg>
-);
-const ScriptIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"></path>
-  </svg>
-);
-const CalendarIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-    <line x1="16" y1="2" x2="16" y2="6"></line>
-    <line x1="8" y1="2" x2="8" y2="6"></line>
-    <line x1="3" y1="10" x2="21" y2="10"></line>
-  </svg>
-);
-const PromptIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10"></circle>
-    <line x1="12" y1="16" x2="12" y2="12"></line>
-    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-  </svg>
-);
-const ChatIcon = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-  </svg>
-);
-
-const ICONS_BY_TYPE = {
-  template: <TemplateIcon />,
-  caption: <CaptionIcon />,
-  guide: <GuideIcon />,
-  script: <ScriptIcon />,
-  calendar: <CalendarIcon />,
-  prompt: <PromptIcon />,
-};
 
 const Resources = () => {
   const { profile } = useAuth();
   const navigate = useNavigate();
   const [isChatOpen, setIsChatOpen] = useState(true);
-  const [allTools, setAllTools] = useState([]);
+  const [dbTools, setDbTools] = useState([]);
   const [activeTab, setActiveTab] = useState('All');
   const [starterKit, setStarterKit] = useState([]);
-  const [loading, setLoading] = useState(true);
   const listRef = useRef(null);
 
   const nicheId = profile?.niche_id;
   const nicheName = profile?.niches?.name || 'Fashion';
 
   useEffect(() => {
-    if (!nicheId) return;
-
-    const loadResources = async () => {
-      setLoading(true);
-      const { data } = await supabase
-        .from('tools')
-        .select('*')
-        .eq('niche_id', nicheId)
-        .order('title', { ascending: true });
-      setAllTools(data || []);
-      setStarterKit(await fetchStarterKit(nicheId));
-      setLoading(false);
+    let cancelled = false;
+    const load = async () => {
+      if (nicheId) {
+        const { data } = await supabase
+          .from('tools')
+          .select('id, title, description, type, category, content_text')
+          .eq('niche_id', nicheId);
+        if (!cancelled) setDbTools(data || []);
+      }
+      const kit = await fetchStarterKit(nicheId, nicheName);
+      if (!cancelled) setStarterKit(kit);
     };
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [nicheId, nicheName]);
 
-    loadResources();
-  }, [nicheId]);
+  const catalog = useMemo(() => buildCatalog(dbTools, nicheName), [dbTools, nicheName]);
 
-  const categories = [
-    'All',
-    ...(starterKit.length ? [KIT_TAB] : []),
-    ...Array.from(new Set(allTools.map((t) => t.category).filter(Boolean))),
-  ];
+  // Starter kit items, swapped for their database-backed versions when we have them.
+  const kitItems = starterKit.map((k) => catalog.find((c) => c.key === k.key) || k);
 
-  const filteredTools = activeTab === 'All'
-    ? allTools
-    : activeTab === KIT_TAB
-    ? starterKit
-    : allTools.filter((t) => t.category === activeTab);
+  const tabs = ['All', ...(kitItems.length ? [KIT_TAB] : []), ...CATEGORIES];
+  const list = activeTab === 'All' ? catalog : activeTab === KIT_TAB ? kitItems : catalog.filter((t) => t.category === activeTab);
 
   const openStarterKit = () => {
     setActiveTab(KIT_TAB);
     requestAnimationFrame(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
 
-  if (loading) {
-    return (
-      <div className="layout-container">
-        <Sidebar />
-        <main className="main-content">
-          <TopBar
-            title="Resources"
-            niche={nicheName}
-            isChatOpen={isChatOpen}
-            onToggleChat={() => setIsChatOpen(!isChatOpen)}
-          />
-          <div className="main-content-inner">
-            <p style={{ color: '#9CA3AF' }}>Loading resources...</p>
-          </div>
-        </main>
-      </div>
-    );
-  }
-
   return (
     <div className="layout-container">
       <Sidebar />
 
       <main className="main-content">
-        <TopBar
-          title="Resources"
-          niche={nicheName}
-          isChatOpen={isChatOpen}
-          onToggleChat={() => setIsChatOpen(!isChatOpen)}
-        />
+        <TopBar title="Resources" niche={nicheName} isChatOpen={isChatOpen} onToggleChat={() => setIsChatOpen(!isChatOpen)} />
 
         <div className="main-content-inner">
           <section className="resources-page">
             <div className="resources-section-header">
               <h2>Resources</h2>
-              <p className="resources-subtext">Guides, templates, and scripts — everything in one place.</p>
+              <p className="resources-subtext">Guides, templates and scripts, everything in one place.</p>
             </div>
 
             <div className="pinned-kit-banner">
               <span className="pinned-label">PINNED · START HERE</span>
               <h3>{nicheName} Creator Starter Kit</h3>
               <p>
-                {starterKit.length
-                  ? `The ${starterKit.length} tools that set up your first 7 days: templates, captions and a posting guide.`
-                  : 'The tools that set up your first 7 days: templates, captions and a posting guide.'}
+                The {kitItems.length || ''} tools that set up your first 7 days: your bio, content pillars, your first
+                carousel, Story prompts and a WhatsApp Business setup.
               </p>
-              <button className="get-kit-btn" onClick={openStarterKit} disabled={!starterKit.length}>
+              <button className="get-kit-btn" onClick={openStarterKit} disabled={!kitItems.length}>
                 Get the Kit
               </button>
             </div>
 
-            <div className="resource-tabs" ref={listRef}>
-              {categories.map((cat) => (
+            <div className="resource-tabs" ref={listRef} role="tablist" aria-label="Filter resources">
+              {tabs.map((tab) => (
                 <button
-                  key={cat}
-                  className={`resource-tab ${activeTab === cat ? 'active' : ''}`}
-                  onClick={() => setActiveTab(cat)}
+                  key={tab}
+                  role="tab"
+                  aria-selected={activeTab === tab}
+                  className={`resource-tab ${activeTab === tab ? 'active' : ''}`}
+                  onClick={() => setActiveTab(tab)}
                 >
-                  {cat}
+                  {tab}
                 </button>
               ))}
             </div>
 
             <div className="resources-list">
-              {filteredTools.length === 0 ? (
-                <p style={{ color: '#6B7280', fontSize: '13px', padding: '16px 4px' }}>
-                  No resources in this category yet.
-                </p>
+              {list.length === 0 ? (
+                <p className="resources-empty-note">No resources in this category yet.</p>
               ) : (
-                filteredTools.map((tool) => (
-                  <div
+                list.map((item) => (
+                  <button
+                    type="button"
                     className="resource-row"
-                    key={tool.id}
-                    onClick={() => navigate(`/tool/${tool.id}`)}
+                    key={item.key}
+                    onClick={() => navigate(item.href)}
+                    style={{ '--accent': accentFor(item.category) }}
                   >
-                    <div className="resource-row-icon">
-                      {ICONS_BY_TYPE[tool.type] || <TemplateIcon />}
-                    </div>
+                    <div className="resource-row-icon"><ToolTypeIcon type={item.type} /></div>
                     <div className="resource-row-text">
-                      <h5>{tool.title}</h5>
-                      <p>{tool.description}</p>
+                      <h5>
+                        {item.title}
+                        {item.badge && <span className="resource-badge">{item.badge}</span>}
+                      </h5>
+                      <p>{item.description}</p>
+                      {statsLine(item) && <span className="resource-meta">{item.category} · {statsLine(item)}</span>}
                     </div>
-                  </div>
+                    <LuChevronRight className="resource-row-arrow" aria-hidden="true" />
+                  </button>
                 ))
               )}
             </div>
 
             <div className="community-row">
               <div className="community-row-left">
-                <div className="community-icon"><ChatIcon /></div>
+                <div className="community-icon"><LuMessagesSquare aria-hidden="true" /></div>
                 <div>
                   <h5>Join the creator community</h5>
-                  <p>Live tips, early access, and wins — on WhatsApp.</p>
+                  <p>Live tips, early access and wins, on WhatsApp.</p>
                 </div>
               </div>
               <a className="join-now-btn" href={COMMUNITY_LINK} target="_blank" rel="noopener noreferrer">Join Now</a>

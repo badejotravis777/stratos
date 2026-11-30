@@ -7,6 +7,7 @@ import ChatSidebar from '../components/ChatSidebar';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import { getCurrentDay } from '../utils/planDay';
+import { getPlan, getLibraryTool } from '../content';
 
 const overviewItems = [
   "30 daily tasks",
@@ -27,6 +28,7 @@ const GrowthPlan = () => {
   const nicheId = profile?.niche_id;
   const userId = profile?.id;
   const nicheName = profile?.niches?.name || "Fashion";
+  const plan = getPlan(nicheName);
 
   useEffect(() => {
     if (!nicheId || !userId) return;
@@ -39,7 +41,18 @@ const GrowthPlan = () => {
         .select("day_number, title, description, tool_id, tools(title)")
         .eq("niche_id", nicheId)
         .order("day_number", { ascending: true });
-      setTasks(taskRows || []);
+      // Niches with a Stratos plan use it; others use their database tasks.
+      setTasks(
+        plan
+          ? plan.map((d) => ({
+              day_number: d.day,
+              title: d.title,
+              description: d.description,
+              tool_id: d.tool,
+              tools: { title: getLibraryTool(d.tool)?.title },
+            }))
+          : taskRows || []
+      );
 
       const { data: progressRows } = await supabase
         .from("user_progress")
@@ -52,7 +65,7 @@ const GrowthPlan = () => {
     };
 
     loadPlan();
-  }, [nicheId, userId]);
+  }, [nicheId, userId, plan]);
 
   const totalDays = 30;
   const percentComplete = Math.round((completedDays.length / totalDays) * 100);
